@@ -5,6 +5,10 @@ import sys
 from file_size import get_file_size_str,get_file_size
 from mkdir_datetime import mkdir_dt,get_today_date,get_now_time
 
+import json
+import csv
+import requests
+
 # 標準出力をUTF-8に再設定（Windows環境での文字化け対策）
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -41,6 +45,48 @@ class _Tee:
 # ──────────────────────────────────────────
 # 実行
 # ──────────────────────────────────────────
+
+# JSON内から、辞書のリストを探す
+def find_record_sets(value, path="$"):
+    found = []
+
+    if isinstance(value, list) and value and all(isinstance(x, dict) for x in value):
+        found.append((path, value))
+
+    if isinstance(value, dict):
+        for key, child in value.items():
+            found.extend(find_record_sets(child, f"{path}.{key}"))
+
+    elif isinstance(value, list):
+        for i, child in enumerate(value):
+            found.extend(find_record_sets(child, f"{path}[{i}]"))
+
+    return found
+
+# data.contacts のようなドット区切りの場所から値を取り出す
+def get_by_path(value, path):
+    for part in path.split("."):
+        if not isinstance(value, dict) or part not in value:
+            raise ValueError(f"指定された場所がJSON内にありません: {path}")
+        value = value[part]
+    return value
+
+# 入れ子のオブジェクトを company.name のような列名に展開
+def flatten(record, prefix=""):
+    result = {}
+
+    for key, value in record.items():
+        column = f"{prefix}.{key}" if prefix else str(key)
+
+        if isinstance(value, dict):
+            result.update(flatten(value, column))
+        elif isinstance(value, (list, tuple)):
+            result[column] = json.dumps(value, ensure_ascii=False)
+        else:
+            result[column] = value
+
+    return result
+
 def main():
     args = do_arg_parse()
     do(args)
@@ -85,6 +131,45 @@ def do(args):
                     dest_path = dbg_dir_path / os.path.basename(value)
                     shutil.copy2(value, dest_path)
                     print(f'  - {key}: {value} を {dest_path} にコピーしました。', flush=True)
+
+    headers = {
+        "X-Pa-Api-Key": args['token'],
+    }
+
+    param = {}
+
+    url = args['url']
+    if args['method'] == '社外連絡先一覧取得':
+        headers["Accept"] = "application/json"
+        url += 'externalContacts'
+        param['page'] = 0
+
+    hasMore = True
+    all_records = []
+    while hasMore:
+        response = requests.get(url, headers=headers, params=param, timeout=30)
+        records = response.json()
+        hasMore = records.get('hasMore', False)
+        all_records.extend(records.get('items', []))
+        param['page'] += 1
+
+
+    # 入れ子のオブジェクトを company.name のような列名に展開
+    rows = [flatten(record) for record in all_records]
+
+    # 全レコードのキーを集めて列にする。途中のレコードにしかないキーも含む。
+    columns = list(dict.fromkeys(key for row in rows for key in row))
+
+    output = sys.stdout if args['output'] == "-" else open(
+        args['output'], "w", encoding=args['enc'], newline=""
+    )
+    try:
+        writer = csv.DictWriter(output, fieldnames=columns, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+    finally:
+        if output is not sys.stdout:
+            output.close()
     return 'end'
 
 # 相対パス取得

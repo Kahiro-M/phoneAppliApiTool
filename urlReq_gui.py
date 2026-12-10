@@ -246,13 +246,6 @@ class mainGUI(tk.Tk):
     # 実行
     # -------------------------------------------------------------------
     def _on_run(self):
-        # バリデーション
-        if not self._vars["file"].get():
-            messagebox.showwarning("入力エラー", "入力csvを指定してください。")
-            return
-        if not self._vars["output"].get():
-            messagebox.showwarning("入力エラー", "出力csvのパスを指定してください。")
-            return
 
         self.btn_run.config(state="disabled")
         self._log_clear()
