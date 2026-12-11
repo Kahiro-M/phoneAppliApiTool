@@ -1,9 +1,7 @@
 [settings]
-file = input.csv
-output = output.csv
-enc = CP932
+url = https://api.phoneappli.net/v1/
 token = XXXXXX...
-method = GET
-column = 3
+method = 社外連絡先
+output = output.csv
+enc = utf-8-sig
 debug = true
-

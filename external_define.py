@@ -6,13 +6,13 @@ import configparser
 # オプション定義
 # ──────────────
 # タイトル
-PROGRAM_TITLE = 'PHONE APPLI PEAPLE APIツール v.0.0.2'
+PROGRAM_TITLE = 'PHONE APPLI PEAPLE APIツール v.1.0.0'
 
 # 実行ファイル名
 PROGRAM_FILE_NAME = 'urlReq'
 
 # 説明文
-ARG_DESCRIPTION = 'CSVファイルを処理する'
+ARG_DESCRIPTION = 'PHONE APPLI PEAPLE APIツールです。APIエンドポイントとトークンを指定して、社外連絡先または社内連絡先の情報を取得し、CSVファイルに出力します。'
 
 # ファイル参照が必要なキーワード
 CSV_FILE_KEYWORDS = ("csv","output",)
