@@ -6,7 +6,7 @@ import configparser
 # オプション定義
 # ──────────────
 # タイトル
-PROGRAM_TITLE = 'PHONE APPLI PEAPLE APIツール'
+PROGRAM_TITLE = 'PHONE APPLI PEAPLE APIツール v.0.0.2'
 
 # 実行ファイル名
 PROGRAM_FILE_NAME = 'urlReq'
@@ -24,9 +24,9 @@ FILE_KEYWORDS = ("file",)+CSV_FILE_KEYWORDS+IMG_FILE_KEYWORDS+TXT_FILE_KEYWORDS+
 # 引数定義
 OPTION_DEFS = [
     #    name           type       default                                   required        store_true        frame(GUI用)          width(GUI)  choices(GUI)                           help
-    dict(name='url',    type=str,  default='https://api.phoneappli.net/v1/', required=True,  store_true=False, frame='API',          width=None, choices=None,                          help='APIエンドポイント'),
+    dict(name='url',    type=str,  default='https://api.phoneappli.net/v1/', required=True,  store_true=False, frame='API',          width=50,   choices=None,                          help='APIエンドポイント'),
     dict(name='token',  type=str,  default='XXXXXX...',                      required=True,  store_true=False, frame='API',          width=50,   choices=None,                          help='APIトークン'),
-    dict(name='method', type=str,  default='社外連絡先一覧取得',             required=True,  store_true=False, frame='ファイル設定', width=None, choices=['社外連絡先一覧取得'],        help='APIメソッド'),
+    dict(name='method', type=str,  default='社外連絡先',                     required=True,  store_true=False, frame='ファイル設定', width=None, choices=['社外連絡先','社内連絡先'],   help='APIメソッド'),
     dict(name='output', type=str,  default='output.csv',                     required=True,  store_true=False, frame='ファイル設定', width=None, choices=None,                          help='出力CSVファイルパス'),
     dict(name='enc',    type=str,  default='utf-8-sig',                      required=True,  store_true=False, frame='ファイル設定', width=None, choices=['CP932','utf-8','utf-8-sig'], help='文字エンコード'),
     dict(name='debug',  type=bool, default=False,                            required=False, store_true=True,  frame='その他',       width=None, choices=None,                          help='デバッグモード'),

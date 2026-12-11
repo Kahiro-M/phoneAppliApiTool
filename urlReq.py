@@ -72,18 +72,22 @@ def get_by_path(value, path):
     return value
 
 # 入れ子のオブジェクトを company.name のような列名に展開
-def flatten(record, prefix=""):
+def flatten(value, prefix=""):
     result = {}
 
-    for key, value in record.items():
-        column = f"{prefix}.{key}" if prefix else str(key)
+    if isinstance(value, dict):
+        for key, child in value.items():
+            column = f"{prefix}.{key}" if prefix else str(key)
+            result.update(flatten(child, column))
 
-        if isinstance(value, dict):
-            result.update(flatten(value, column))
-        elif isinstance(value, (list, tuple)):
-            result[column] = json.dumps(value, ensure_ascii=False)
-        else:
-            result[column] = value
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            column = f"{prefix}.{index}" if prefix else str(index)
+            result.update(flatten(child, column))
+
+    else:
+        # CSVに出せる値はそのまま保持する
+        result[prefix] = value
 
     return result
 
@@ -139,10 +143,18 @@ def do(args):
     param = {}
 
     url = args['url']
-    if args['method'] == '社外連絡先一覧取得':
+    if args['method'] == '社外連絡先':
         headers["Accept"] = "application/json"
         url += 'externalContacts'
         param['page'] = 0
+        param['select'] = "contactId,folderId,companyName,companyNameKana,companyDelegatedPhoneNum,companyUrl,headquartersLocation,divisionName,divisionNameKana,divisionDelegatedPhoneNum,divisionUrl,officeLocation,position,fullname,fullnameKana,fullnameAlphabet,phoneNum,companyMobileNum,personalMobileNum,mobileNum,faxNum,email1,email2,webUrl,comment,remarks,ocrStatus,ocrType,ocrResult,bizcardExchangeAttendees,bizcardExchangeDate,contactDetailsUrl,registeredUser,registeredAt,updatedAt"
+    elif args['method'] == '社内連絡先':
+        headers["Accept"] = "application/json"
+        url += 'users'
+        param['page'] = 0
+        param['select'] = "userId,loginId,employeeNum,divisions,positionsOfDivision,position,positionAlphabet,post,fullname,fullnameKana,fullnameAlphabet,extensionNum,phoneNum,companyMobileNum,personalMobileNum,mobileNum,faxNum,email1,email2,sortScore,collaborations,comment,remarks,skill,initialPasswordForceChange,userType,roles,paapiAvailable,enabled,forceRequestOperator,gotalkAvailable,gotalkLogDownloadAvailable,forceLocalAuthentication,pbxFeatureAvailable,thanksAvailable,androidSmsAvailable,pbxPartition,webUrl,level,pcMacAddress,mobileMacAddress,bleId,deviceIdAcceptInitialize,deviceId,groupware,m365Account,gwsAccount,pbxAccount,iosPasyncLabel,ctiPort,incomingPopupIosApns,tenantCucmAdapterSettings,tenantAvayaAdapterSettings,anpiLoginId,spCallSettings,officeLinkExtensionNum,officeLinkCallSettings,contactDetailsUrl"
+    else:
+        raise ValueError(f"指定された method が不正です: {args['method']}")
 
     hasMore = True
     all_records = []
