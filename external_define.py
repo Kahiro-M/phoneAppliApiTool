@@ -6,7 +6,7 @@ import configparser
 # オプション定義
 # ──────────────
 # タイトル
-PROGRAM_TITLE = 'PHONE APPLI PEAPLE APIツール v.1.0.1'
+PROGRAM_TITLE = 'PHONE APPLI PEAPLE APIツール v.1.0.2'
 
 # 実行ファイル名
 PROGRAM_FILE_NAME = 'urlReq'

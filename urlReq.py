@@ -154,6 +154,8 @@ def do(args):
         param['page'] = 0
         param['select'] = "userId,loginId,employeeNum,divisions,positionsOfDivision,position,positionAlphabet,post,fullname,fullnameKana,fullnameAlphabet,extensionNum,phoneNum,companyMobileNum,personalMobileNum,mobileNum,faxNum,email1,email2,sortScore,collaborations,comment,remarks,skill,initialPasswordForceChange,userType,roles,paapiAvailable,enabled,forceRequestOperator,gotalkAvailable,gotalkLogDownloadAvailable,forceLocalAuthentication,pbxFeatureAvailable,thanksAvailable,androidSmsAvailable,pbxPartition,webUrl,level,pcMacAddress,mobileMacAddress,bleId,deviceIdAcceptInitialize,deviceId,groupware,m365Account,gwsAccount,pbxAccount,iosPasyncLabel,ctiPort,incomingPopupIosApns,tenantCucmAdapterSettings,tenantAvayaAdapterSettings,anpiLoginId,spCallSettings,officeLinkExtensionNum,officeLinkCallSettings,contactDetailsUrl"
     else:
+        print(f"---ERROR", flush=True)
+        print(f"   指定された method が不正です: {args['method']}", flush=True)
         raise ValueError(f"指定された method が不正です: {args['method']}")
 
     hasMore = True
@@ -166,12 +168,16 @@ def do(args):
                 detail = f"詳細={response.json()!r}"
             else:
                 detail = ""
+            print(f"---ERROR", flush=True)
+            print(f"   APIエラー: HTTP {response.status_code}; ",flush=True)
+            print(f"   理由={response.reason!r}",flush=True)
+            print(f"   {detail}",flush=True)
             raise RuntimeError(
                 f"APIエラー: HTTP {response.status_code}; "
-                f"理由={response.reason!r}"
-                f"{detail}"
             )
         if not response.content.strip():
+            print(f"---ERROR", flush=True)
+            print(f"   レスポンスが空です: HTTP {response.status_code}", flush=True)
             raise RuntimeError(
                 f"レスポンスが空です: HTTP {response.status_code}"
             )
@@ -181,6 +187,8 @@ def do(args):
             all_records.extend(records.get('items', []))
             param['page'] += 1
         except requests.exceptions.RequestException as e:
+            print(f"---ERROR", flush=True)
+            print(f"   リクエストエラー: {e}", flush=True)
             raise RuntimeError(f"リクエストエラー: {e}")
 
 
