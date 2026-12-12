@@ -1,10 +1,10 @@
-pyinstaller --onefile --icon=icon.ico sample.py -n sample
+pyinstaller --onefile --icon=icon.ico urlReq.py -n urlReq
 
 pyinstaller --onefile --noconsole ^
---name sample_gui ^
+--name urlReq_gui ^
 --add-data "external_define.py;." ^
 --add-data "mkdir_datetime.py;." ^
---add-data "sample.py;." ^
+--add-data "urlReq.py;." ^
 --add-data "file_size.py;." ^
 --add-data "icon.ico;." ^
---icon=icon.ico sample_gui.py 
+--icon=icon.ico urlReq_gui.py 
