@@ -159,11 +159,29 @@ def do(args):
     hasMore = True
     all_records = []
     while hasMore:
-        response = requests.get(url, headers=headers, params=param, timeout=30)
-        records = response.json()
-        hasMore = records.get('hasMore', False)
-        all_records.extend(records.get('items', []))
-        param['page'] += 1
+        response = requests.get(url, headers=headers, params=param, timeout=300)
+        # HTTPエラーなら、JSON解析より先に検出
+        if not response.ok:
+            if hasattr(response, "json"): 
+                detail = f"詳細={response.json()!r}"
+            else:
+                detail = ""
+            raise RuntimeError(
+                f"APIエラー: HTTP {response.status_code}; "
+                f"理由={response.reason!r}"
+                f"{detail}"
+            )
+        if not response.content.strip():
+            raise RuntimeError(
+                f"レスポンスが空です: HTTP {response.status_code}"
+            )
+        try:
+            records = response.json()
+            hasMore = records.get('hasMore', False)
+            all_records.extend(records.get('items', []))
+            param['page'] += 1
+        except requests.exceptions.RequestException as e:
+            raise RuntimeError(f"リクエストエラー: {e}")
 
 
     # 入れ子のオブジェクトを company.name のような列名に展開
